@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Add Taka - অ্যাডমিন প্যানেল</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+        }
+
+        /* অ্যাডমিন লেআউট */
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* সাইডবার */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar h2 span {
+            color: #ffd700;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
+
+        /* মেন কন্টেন্ট */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        /* কার্ড */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-header h3 {
+            font-size: 20px;
+            color: #1e293b;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* ফর্ম এলিমেন্ট */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* স্ট্যাটাস */
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* টেবিল */
+        .table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* প্রিভিউ সেকশন */
+        .preview-box {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .preview-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #64748b;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #6366f1;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 12px;
+            }
+            .sidebar h2 span, .sidebar .nav-item span:not(.nav-icon) {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+            .nav-item {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- সাইডবার -->
+        <div class="sidebar">
+            <h2>Add<span>Taka</span></h2>
+            <div class="nav-item active" data-tab="ads">
+                <span class="nav-icon">📱</span>
+                <span>অ্যাড সেটিংস</span>
+            </div>
+            <div class="nav-item" data-tab="withdraw">
+                <span class="nav-icon">💰</span>
+                <span>উত্তোলন রিকোয়েস্ট</span>
+            </div>
+            <div class="nav-item" data-tab="users">
+                <span class="nav-icon">👥</span>
+                <span>ইউজার ম্যানেজ</span>
+            </div>
+            <div class="nav-item" data-tab="settings">
+                <span class="nav-icon">⚙️</span>
+                <span>অ্যাপ সেটিংস</span>
+            </div>
+        </div>
+
+        <!-- মেইন কন্টেন্ট -->
+        <div class="main-content">
+            <!-- অ্যাড সেটিংস ট্যাব -->
+            <div id="adsTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📢 AdMob অ্যাড কনফিগারেশন</h3>
+                        <span class="badge">লাইভ আপডেট</span>
+                    </div>
+                    <p style="margin-bottom: 20px; color: #64748b;">এখানে আপনার AdMob অ্যাড ইউনিট আইডি দিন। ইউজার অ্যাপে স্বয়ংক্রিয়ভাবে দেখাবে।</p>
+
+                    <!-- Banner Ad -->
+                    <div class="form-group">
+                        <label>📱 Banner Ad Unit ID</label>
+                        <input type="text" id="bannerAdId" placeholder="ca-app-pub-xxxxxxxxxxxx/xxxxxxxxxx">
+                        <div class="preview-box">
+                            <div class="preview-title">প্রিভিউ কোড:</div>
+                            <div class="code-block" id="bannerPreview">&lt;ins class="adsbygoogle" ...&gt;</div>
+                        </div>
+                    </div>
+
+                    <!-- Interstitial Ad -->
+                    <div class="form-group">
+                        <label>📄 Interstitial Ad Unit ID</label>
+                        <input type="text" id="interstitialAdId" placeholder="ca-app-pub-xxxxxxxxxxxx/xxxxxxxxxx">
+                    </div>
+
+                    <!-- Rewarded Ad -->
+                    <div class="form-group">
+                        <label>🎁 Rewarded Ad Unit ID</label>
+                        <input type="text" id="rewardedAdId" placeholder="ca-app-pub-xxxxxxxxxxxx/xxxxxxxxxx">
+                    </div>
+
+                    <!-- Rewarded Interstitial Ad -->
+                    <div class="form-group">
+                        <label>⭐ Rewarded Interstitial Ad Unit ID</label>
+                        <input type="text" id="rewardedInterstitialId" placeholder="ca-app-pub-xxxxxxxxxxxx/xxxxxxxxxx">
+                    </div>
+
+                    <!-- অ্যাড টগল -->
+                    <div class="form-group">
+                        <label>🔘 অ্যাড স্ট্যাটাস</label>
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="bannerEnabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span>Banner</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="interstitialEnabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span>Interstitial</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="rewardedEnabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span>Rewarded</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="rewardedInterstitialEnabled" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span>Rewarded Interstitial</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="saveAdSettings()">💾 সেভ করুন</button>
+                        <button class="btn btn-secondary" onclick="generateUserCode()">📱 ইউজার অ্যাপ কোড জেনারেট</button>
+                    </div>
+
+                    <div id="saveMessage" style="margin-top: 15px; color: #10b981;"></div>
+                </div>
+
+                <!-- ইউজার অ্যাপের জন্য জেনারেটেড কোড -->
+                <div class="card" id="userCodeCard" style="display: none;">
+                    <div class="card-header">
+                        <h3>📱 ইউজার অ্যাপের HTML কোড</h3>
+                        <button class="btn btn-sm btn-success" onclick="copyUserCode()">📋 কপি করুন</button>
+                    </div>
+                    <pre id="userCodeOutput" style="background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 16px; overflow-x: auto; font-size: 12px;"></pre>
+                    <div style="margin-top: 15px;">
+                        <p style="color: #64748b;">✅ এই কোডটি কপি করে আপনার ইউজারদের দিলে তারা অ্যাপ ব্যবহার করতে পারবে।</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- উত্তোলন রিকোয়েস্ট ট্যাব -->
+            <div id="withdrawTab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>💰 উত্তোলন রিকোয়েস্ট</h3>
+                        <span class="badge" id="withdrawCount">0 pending</span>
+                    </div>
+                    <div id="withdrawList">
+                        <p style="text-align: center; padding: 40px; color: #94a3b8;">লোড হচ্ছে...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ইউজার ম্যানেজ ট্যাব -->
+            <div id="usersTab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>👥 রেজিস্টার্ড ইউজার</h3>
+                        <button class="btn btn-sm btn-danger" onclick="clearAllUsers()">🗑️ সব ডাটা ডিলিট</button>
+                    </div>
+                    <div id="usersList">
+                        <p style="text-align: center; padding: 40px; color: #94a3b8;">লোড হচ্ছে...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- সেটিংস ট্যাব -->
+            <div id="settingsTab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⚙️ অ্যাপ সেটিংস</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>ন্যূনতম উত্তোলন পরিমাণ (টাকা)</label>
+                        <input type="number" id="minWithdraw" value="500">
+                    </div>
+                    <div class="form-group">
+                        <label>অ্যাড দেখার পর টাকা (প্রতি অ্যাড)</label>
+                        <input type="number" id="rewardAmount" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label>ডেইলি বোনাস (টাকা)</label>
+                        <input type="number" id="dailyBonus" value="1">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveAppSettings()">সেভ সেটিংস</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ডিফল্ট অ্যাডমিন কনফিগ
+        let adminConfig = {
+            bannerAdId: "ca-app-pub-2240517293193447/4154153997",
+            interstitialAdId: "ca-app-pub-2240517293193447/3174290410",
+            rewardedAdId: "ca-app-pub-2240517293193447/1861208743",
+            rewardedInterstitialId: "",
+            bannerEnabled: true,
+            interstitialEnabled: true,
+            rewardedEnabled: true,
+            rewardedInterstitialEnabled: false,
+            minWithdraw: 500,
+            rewardAmount: 5,
+            dailyBonus: 1
+        };
+
+        // লোড কনফিগ
+        function loadAdminConfig() {
+            const saved = localStorage.getItem('adminConfig');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    adminConfig = { ...adminConfig, ...parsed };
+                } catch(e) {}
+            }
+            
+            document.getElementById('bannerAdId').value = adminConfig.bannerAdId;
+            document.getElementById('interstitialAdId').value = adminConfig.interstitialAdId;
+            document.getElementById('rewardedAdId').value = adminConfig.rewardedAdId;
+            document.getElementById('rewardedInterstitialId').value = adminConfig.rewardedInterstitialId;
+            document.getElementById('bannerEnabled').checked = adminConfig.bannerEnabled;
+            document.getElementById('interstitialEnabled').checked = adminConfig.interstitialEnabled;
+            document.getElementById('rewardedEnabled').checked = adminConfig.rewardedEnabled;
+            document.getElementById('rewardedInterstitialEnabled').checked = adminConfig.rewardedInterstitialEnabled;
+            document.getElementById('minWithdraw').value = adminConfig.minWithdraw;
+            document.getElementById('rewardAmount').value = adminConfig.rewardAmount;
+            document.getElementById('dailyBonus').value = adminConfig.dailyBonus;
+            
+            updateBannerPreview();
+        }
+
+        function updateBannerPreview() {
+            const bannerId = document.getElementById('bannerAdId').value;
+            const preview = `<ins class="adsbygoogle"
+    style="display:inline-block;width:100%;min-width:320px;height:50px"
+    data-ad-client="ca-pub-2240517293193447"
+    data-ad-slot="${bannerId.split('/').pop() || '4154153997'}"
+    data-ad-format="horizontal"
+    data-full-width-responsive="true"></ins>`;
+            document.getElementById('bannerPreview').innerHTML = preview;
+        }
+
+        function saveAdSettings() {
+            adminConfig.bannerAdId = document.getElementById('bannerAdId').value;
+            adminConfig.interstitialAdId = document.getElementById('interstitialAdId').value;
+            adminConfig.rewardedAdId = document.getElementById('rewardedAdId').value;
+            adminConfig.rewardedInterstitialId = document.getElementById('rewardedInterstitialId').value;
+            adminConfig.bannerEnabled = document.getElementById('bannerEnabled').checked;
+            adminConfig.interstitialEnabled = document.getElementById('interstitialEnabled').checked;
+            adminConfig.rewardedEnabled = document.getElementById('rewardedEnabled').checked;
+            adminConfig.rewardedInterstitialEnabled = document.getElementById('rewardedInterstitialEnabled').checked;
+            
+            localStorage.setItem('adminConfig', JSON.stringify(adminConfig));
+            
+            const msg = document.getElementById('saveMessage');
+            msg.innerHTML = '✅ সফলভাবে সেভ করা হয়েছে!';
+            setTimeout(() => { msg.innerHTML = ''; }, 3000);
+            
+            console.log('অ্যাড সেটিংস সেভ হয়েছে:', adminConfig);
+        }
+
+        function saveAppSettings() {
+            adminConfig.minWithdraw = parseInt(document.getElementById('minWithdraw').value);
+            adminConfig.rewardAmount = parseInt(document.getElementById('rewardAmount').value);
+            adminConfig.dailyBonus = parseInt(document.getElementById('dailyBonus').value);
+            localStorage.setItem('adminConfig', JSON.stringify(adminConfig));
+            showToast('অ্যাপ সেটিংস সেভ হয়েছে!', 'success');
+        }
+
+        function generateUserCode() {
+            saveAdSettings();
+            
+            const config = adminConfig;
+            const userHTML = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Taka - Earn Money</title>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2240517293193447" crossorigin="anonymous"></script>
+    <style>
+        body { font-family: sans-serif; background: #f0fdf4; margin: 0; padding: 20px; }
+        .container { max-width: 450px; margin: auto; }
+        .ad-card { background: white; border-radius: 20px; padding: 15px; margin: 10px 0; cursor: pointer; }
+        .balance { background: linear-gradient(135deg, #059669, #10b981); color: white; padding: 20px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="balance">
+        <h2>Your Balance</h2>
+        <h1 id="balance">0 ৳</h1>
+    </div>
+    
+    ${config.bannerEnabled ? '<div id="bannerContainer"></div>' : ''}
+    
+    ${config.rewardedEnabled ? '<div class="ad-card" onclick="showRewarded()">🎬 Rewarded Video +5 ৳</div>' : ''}
+    ${config.interstitialEnabled ? '<div class="ad-card" onclick="showInterstitial()">📱 Interstitial +2 ৳</div>' : ''}
+    ${config.rewardedInterstitialEnabled ? '<div class="ad-card" onclick="showRewardedInterstitial()">⭐ Rewarded Interstitial +10 ৳</div>' : ''}
+    
+    <button onclick="withdraw()" style="background:#059669; color:white; padding:15px; border:none; border-radius:30px; width:100%;">Withdraw (Min ${config.minWithdraw} ৳)</button>
+</div>
+
+<script>
+    let balance = localStorage.getItem('balance') ? parseInt(localStorage.getItem('balance')) : 0;
+    document.getElementById('balance').innerHTML = balance + ' ৳';
+    
+    function addMoney(amount) {
+        balance += amount;
+        localStorage.setItem('balance', balance);
+        document.getElementById('balance').innerHTML = balance + ' ৳';
+        alert('+'+amount+' Taka added!');
+    }
+    
+    ${config.bannerEnabled ? `
+    (adsbygoogle = window.adsbygoogle || []).push({});
+    document.getElementById('bannerContainer').innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2240517293193447" data-ad-slot="${config.bannerAdId.split('/').pop()}" data-ad-format="horizontal"></ins>';
+    ` : ''}
+    
+    function showRewarded() { addMoney(5); }
+    function showInterstitial() { addMoney(2); }
+    function showRewardedInterstitial() { addMoney(10); }
+    function withdraw() {
+        const min = ${config.minWithdraw};
+        if(balance >= min) {
+            alert('Withdrawal request submitted! You will get ' + balance + ' Taka within 24h.');
+            balance = 0;
+            localStorage.setItem('balance', balance);
+            document.getElementById('balance').innerHTML = balance + ' ৳';
+        } else {
+            alert('Minimum withdrawal ' + min + ' Taka');
+        }
+    }
+</script>
+</body>
+</html>`;
+            
+            document.getElementById('userCodeOutput').innerText = userHTML;
+            document.getElementById('userCodeCard').style.display = 'block';
+        }
+
+        function copyUserCode() {
+            const code = document.getElementById('userCodeOutput').innerText;
+            navigator.clipboard.writeText(code);
+            alert('✅ কোড কপি করা হয়েছে!');
+        }
+
+        // উত্তোলন রিকোয়েস্ট দেখানো
+        function loadWithdrawRequests() {
+            const requests = JSON.parse(localStorage.getItem('withdrawRequests') || '[]');
+            const container = document.getElementById('withdrawList');
+            document.getElementById('withdrawCount').innerText = requests.length + ' pending';
+            
+            if(requests.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:40px; color:#94a3b8;">কোনো উত্তোলন রিকোয়েস্ট নেই</p>';
+                return;
+            }
+            
+            let html = '<div class="table"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>মেথড</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody>';
+            requests.forEach((req, index) => {
+                html += `<tr>
+                    <td>${new Date(req.date).toLocaleString()}</td>
+                    <td>${req.amount} ৳</td>
+                    <td>${req.method || 'N/A'}</td>
+                    <td><span class="status status-active">${req.status}</span></td>
+                    <td><button class="btn btn-sm btn-success" onclick="approveWithdraw(${index})">✅ Approved</button></td>
+                </tr>`;
+            });
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        function approveWithdraw(index) {
+            const requests = JSON.parse(localStorage.getItem('withdrawRequests') || '[]');
+            requests[index].status = 'approved';
+            localStorage.setItem('withdrawRequests', JSON.stringify(requests));
+            loadWithdrawRequests();
+            alert('✅ উত্তোলন অনুমোদন করা হয়েছে!');
+        }
+
+        function clearAllUsers() {
+            if(confirm('সব ইউজারের ডাটা মুছে যাবে! নিশ্চিত?')) {
+                localStorage.clear();
+                loadUsersData();
+                loadWithdrawRequests();
+                alert('সব ডাটা ক্লিয়ার হয়েছে!');
+            }
+        }
+
+        function loadUsersData() {
+            // লোকাল স্টোরেজ থেকে ইউজার ডাটা দেখানো
+            const container = document.getElementById('usersList');
+            const allData = { ...localStorage };
+            const users = [];
+            
+            for(let key in allData) {
+                if(key.includes('addTakaData') || key.includes('balance')) {
+                    try {
+                        const data = JSON.parse(allData[key]);
+                        users.push({ key, ...data });
+                    } catch(e) {}
+                }
+            }
+            
+            if(users.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:40px; color:#94a3b8;">কোনো ইউজার ডাটা নেই</p>';
+                return;
+            }
+            
+            let html = '<div class="table"><table><thead><tr><th>রেফারেল কোড</th><th>ব্যালেন্স</th><th>মোট আয়</th><th>অ্যাড দেখা</th></tr></thead><tbody>';
+            users.forEach(user => {
+                html += `<tr>
+                    <td>${user.referralCode || 'N/A'}</td>
+                    <td>${user.balance || 0} ৳</td>
+                    <td>${user.totalEarned || 0} ৳</td>
+                    <td>${user.totalAdsWatched || 0}</td>
+                </tr>`;
+            });
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        // ট্যাব নেভিগেশন
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+            
+            if(tabName === 'withdraw') loadWithdrawRequests();
+            if(tabName === 'users') loadUsersData();
+        }
+
+        // ইভেন্ট লিসেনার
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const tab = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+                document.getElementById(tab + 'Tab').style.display = 'block';
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                if(tab === 'withdraw') loadWithdrawRequests();
+                if(tab === 'users') loadUsersData();
+            });
+        });
+        
+        document.getElementById('bannerAdId').addEventListener('input', updateBannerPreview);
+        
+        function showToast(msg, type) {
+            alert(msg);
+        }
+        
+        window.approveWithdraw = approveWithdraw;
+        window.clearAllUsers = clearAllUsers;
+        window.saveAdSettings = saveAdSettings;
+        window.saveAppSettings = saveAppSettings;
+        window.generateUserCode = generateUserCode;
+        window.copyUserCode = copyUserCode;
+        
+        loadAdminConfig();
+    </script>
+</body>
+  </html>
